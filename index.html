@@ -1,510 +1,751 @@
 <!DOCTYPE html>
+
 <html lang="zh-TW">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>PHOTOWITHCHEN</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" rel="stylesheet">
-    
-    <style>
-        :root { 
-            --blue: #00acdc;
-            --cream: #fff6db;
-            --red: #dc362e;
-            --black: #1a1a1a;
-            --white: #ffffff;
-        }
-        
-        body { 
-            font-family: "Dela Gothic One", sans-serif;
-            background: var(--cream); 
-            color: var(--black); 
-            margin: 0; 
-            display: flex; 
-            justify-content: center; 
-            overflow-x: hidden; 
-        }
 
-        .app-container { 
-            width: 100%; 
-            max-width: 500px; 
-            padding: 15px; 
-            text-align: center; 
-            min-height: 100vh; 
-            display: flex; 
-            flex-direction: column; 
-            justify-content: center; 
-            box-sizing: border-box;
-        }
+<meta charset="UTF-8">
 
-        .screen { display: none; }
-        .active { display: block; animation: fadeIn 0.5s; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-        /* 選擇樣式 - 紅色邊框優化版 */
-        .temp-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin: 20px 0; }
-        .temp-item { 
-            border: 3px solid var(--black); 
-            padding: 5px; 
-            cursor: pointer; 
-            border-radius: 12px; 
-            transition: all 0.3s ease; 
-            background: var(--white); 
-            color: var(--black);
-        }
-        .temp-item.selected { 
-            border-color: var(--red); 
-            background: #f0faff; 
-            color: var(--red);
-            transform: scale(1.05);
-            box-shadow: 0 4px 12px rgba(220, 54, 46, 0.3);
-        }
-        .temp-item img { width: 100%; border-radius: 8px; }
-        .temp-item span { display: block; margin-top: 5px; font-size: 10px; }
+<title>PHOTOWITHCHEN</title>
 
-        /* 拍攝視窗 - 防止扁塌 */
-        .preview-box {
-            position: relative;
-            width: 100%;
-            margin: 20px auto;
-            background: #000; border: 6px solid var(--black); border-radius: 20px; overflow: hidden;
-            aspect-ratio: 4.8 / 3.1;
-            box-shadow: 8px 8px 0px var(--blue);
-        }
-        #main-video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-        .idol-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; object-fit: cover; }
-        .timer { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 80px; z-index: 15; text-shadow: 0 0 20px rgba(0,0,0,0.9); color: var(--white); }
-        
-        #flash-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: white; opacity: 0; pointer-events: none; z-index: 50; }
-        .flash-active { animation: flash-play 0.4s ease-out; }
-        @keyframes flash-play { 0% { opacity: 1; } 100% { opacity: 0; } }
+<link rel="preconnect" href="https://fonts.googleapis.com">
 
-        /* 按鈕與選單 */
-        button { 
-            font-family: "Dela Gothic One", sans-serif;
-            background: var(--blue); color: var(--white); border: 3px solid var(--black); 
-            padding: 14px 28px; border-radius: 15px; font-size: 16px; cursor: pointer; margin: 10px; 
-            box-shadow: 0 5px 0 var(--black); transition: all 0.1s;
-        }
-        button:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--black); }
-        button:disabled { background: #ccc; cursor: not-allowed; opacity: 0.6; }
-        #start-btn { background: var(--red); }
-        .back-btn { background: var(--white); color: var(--black); border: 2px solid var(--black); font-size: 12px; padding: 8px 16px; }
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-        /* 結果預覽區 */
-       /* 修改結果預覽區：改為左右滑動 */
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" rel="stylesheet">
+
+
+<style>
+
+:root {
+
+--blue: #00acdc;
+
+--cream: #fff6db;
+
+--red: #dc362e;
+
+--black: #1a1a1a;
+
+--white: #ffffff;
+
+}
+
+
+body {
+
+font-family: "Dela Gothic One", sans-serif;
+
+background: var(--cream);
+
+color: var(--black);
+
+margin: 0;
+
+display: flex;
+
+justify-content: center;
+
+overflow-x: hidden;
+
+}
+
+
+
+.app-container {
+
+width: 100%;
+
+max-width: 500px;
+
+padding: 15px;
+
+text-align: center;
+
+min-height: 100vh;
+
+display: flex;
+
+flex-direction: column;
+
+justify-content: center;
+
+box-sizing: border-box;
+
+}
+
+
+
+.screen { display: none; }
+
+.active { display: block; animation: fadeIn 0.5s; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+
+
+/* 選擇樣式 - 紅色邊框優化版 */
+
+.temp-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin: 20px 0; }
+
+.temp-item {
+
+border: 3px solid var(--black);
+
+padding: 5px;
+
+cursor: pointer;
+
+border-radius: 12px;
+
+transition: all 0.3s ease;
+
+background: var(--white);
+
+color: var(--black);
+
+}
+
+.temp-item.selected {
+
+border-color: var(--red);
+
+background: #f0faff;
+
+color: var(--red);
+
+transform: scale(1.05);
+
+box-shadow: 0 4px 12px rgba(220, 54, 46, 0.3);
+
+}
+
+.temp-item img { width: 100%; border-radius: 8px; }
+
+.temp-item span { display: block; margin-top: 5px; font-size: 10px; }
+
+
+
+/* 拍攝視窗 - 防止扁塌 */
+
+.preview-box {
+
+position: relative;
+
+width: 100%;
+
+margin: 20px auto;
+
+background: #000; border: 6px solid var(--black); border-radius: 20px; overflow: hidden;
+
+aspect-ratio: 4.8 / 3.1;
+
+box-shadow: 8px 8px 0px var(--blue);
+
+}
+
+#main-video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+
+.idol-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; object-fit: cover; }
+
+.timer { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 80px; z-index: 15; text-shadow: 0 0 20px rgba(0,0,0,0.9); color: var(--white); }
+
+
+#flash-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: white; opacity: 0; pointer-events: none; z-index: 50; }
+
+.flash-active { animation: flash-play 0.4s ease-out; }
+
+@keyframes flash-play { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+
+
+/* 按鈕與選單 */
+
+button {
+
+font-family: "Dela Gothic One", sans-serif;
+
+background: var(--blue); color: var(--white); border: 3px solid var(--black);
+
+padding: 14px 28px; border-radius: 15px; font-size: 16px; cursor: pointer; margin: 10px;
+
+box-shadow: 0 5px 0 var(--black); transition: all 0.1s;
+
+}
+
+button:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--black); }
+
+button:disabled { background: #ccc; cursor: not-allowed; opacity: 0.6; }
+
+#start-btn { background: var(--red); }
+
+.back-btn { background: var(--white); color: var(--black); border: 2px solid var(--black); font-size: 12px; padding: 8px 16px; }
+
+
+
+/* 結果預覽區 */
+
+/* 修改結果預覽區：改為左右滑動 */
+
 /* 修正後的左右滑動預覽區 */
-        .result-scroll { 
-            display: flex; 
-            flex-direction: row; 
-            flex-wrap: nowrap;     /* 強制不換行 */
-            overflow-x: auto;      /* 橫向滾動 */
-            gap: 15px;             /* 間距微調 */
-            padding: 10px 0 20px;  /* 移除左右 padding 防止推擠 */
-            width: 100%;           /* 滿寬 */
-            max-width: 460px;      /* 關鍵：不超過容器寬度 */
-            margin: 0 auto;        /* 居中 */
-            box-sizing: border-box;
-            -webkit-overflow-scrolling: touch; 
-            scroll-snap-type: x mandatory; 
-        }
 
-        #final-preview-img, #final-video-preview { 
-            flex: 0 0 auto;        /* 保持原始寬度不被壓縮 */
-            width: 210px;          /* 略微縮小一點，確保兩張並排時不會切到太多 */
-            border: 6px solid var(--black); 
-            border-radius: 10px; 
-            background: white; 
-            box-shadow: 6px 6px 0px var(--blue); /* 縮小陰影避免佔位 */
-            scroll-snap-align: center; 
-        }
+.result-scroll {
 
-        /* 隱藏捲軸 */
-        .result-scroll::-webkit-scrollbar { display: none; }
+display: flex;
 
-        /* 補回原本的讀取圈圈樣式 */
-        .loading-spinner { border: 5px solid var(--white); border-top: 5px solid var(--blue); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 20px auto; }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+flex-direction: row;
 
-        /* --- 迎賓頁互動樣式 --- */
-        #sc-start {
-            position: relative;
-            padding: 30px 10px 120px; /* 底部留空間給探頭 */
-        }
+flex-wrap: nowrap; /* 強制不換行 */
 
-        /* 漫畫網點背景感（僅在迎賓頁外層微調，不影響其他頁） */
-        body.start-bg {
-            background-image: radial-gradient(rgba(0, 172, 220, 0.14) 2px, transparent 2px);
-            background-size: 24px 24px;
-        }
+overflow-x: auto; /* 橫向滾動 */
 
-        /* Q 版大頭貼紙浮動 */
-        .float-head {
-            position: absolute;
-            width: 72px;
-            height: 72px;
-            object-fit: contain;
-            cursor: pointer;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-            filter: drop-shadow(3px 4px 0px rgba(26, 26, 26, 0.85));
-            z-index: 5;
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-            animation: floatY 3.2s ease-in-out infinite;
-        }
-        .float-head:active { transform: scale(1.25) rotate(12deg) !important; }
-        .head-1 { top: -15px; left: 8px; animation-delay: 0s; --rot: -12deg; }
-        .head-2 { top: 20px; right: 6px; animation-delay: 0.9s; --rot: 10deg; }
-        .head-3 { bottom: 135px; left: 14px; animation-delay: 1.6s; --rot: -6deg; width: 64px; height: 64px; }
+gap: 15px; /* 間距微調 */
 
-        @keyframes floatY {
-            0%, 100% { transform: translateY(0) rotate(var(--rot)); }
-            50% { transform: translateY(-10px) rotate(calc(var(--rot) + 6deg)); }
-        }
+padding: 10px 0 20px; /* 移除左右 padding 防止推擠 */
 
-        /* 探頭小人 */
-/* 探頭小人：層級降到比按鈕低，避免擋到點擊 */
-        .peek-char {
-            position: fixed;
-            bottom: -18px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 170px;
-            max-width: 45vw;
-            cursor: pointer;
-            z-index: 5; /* 原本是 20，改小避免蓋住按鈕 */
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-            filter: drop-shadow(0 -4px 0px rgba(26, 26, 26, 0.12));
-            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-            animation: peekIdle 2.8s ease-in-out infinite;
-        }
+width: 100%; /* 滿寬 */
 
-        /* START 按鈕：層級拉到最高，確保隨時都點得到 */
-        #sc-start button {
-            position: relative;
-            z-index: 100; /* 拉高到最上層 */
-            animation: btnBounce 2.2s ease-in-out infinite;
-        }
-    </style>
+max-width: 460px; /* 關鍵：不超過容器寬度 */
+
+margin: 0 auto; /* 居中 */
+
+box-sizing: border-box;
+
+-webkit-overflow-scrolling: touch;
+
+scroll-snap-type: x mandatory;
+
+}
+
+
+
+#final-preview-img, #final-video-preview {
+
+flex: 0 0 auto; /* 保持原始寬度不被壓縮 */
+
+width: 210px; /* 略微縮小一點，確保兩張並排時不會切到太多 */
+
+border: 6px solid var(--black);
+
+border-radius: 10px;
+
+background: white;
+
+box-shadow: 6px 6px 0px var(--blue); /* 縮小陰影避免佔位 */
+
+scroll-snap-align: center;
+
+}
+
+
+
+/* 隱藏捲軸 */
+
+.result-scroll::-webkit-scrollbar { display: none; }
+
+</style>
+
 </head>
+
 <body>
+
+
 
 <div class="app-container">
 
+
+
 <div id="sc-start" class="screen active">
-        <!-- 漂浮 Q 版大頭（點了會彈跳噴星星） -->
-        <img src="head_1.png" class="float-head head-1" alt="" onclick="popStars(event, 7)">
-        <img src="head_2.png" class="float-head head-2" alt="" onclick="popStars(event, 7)">
-        <img src="head_3.png" class="float-head head-3" alt="" onclick="popStars(event, 7)">
 
-        <img src="title.png" alt="TITLE" style="width:100%; max-width:300px; margin: 0 auto 5px auto; display: block; position: relative; z-index: 10;">
-        <div style="color:var(--blue); font-size:22px; margin-bottom:15px; text-align: center; position: relative; z-index: 10;">限定版建璋拍貼</div>
-        <button onclick="goStep('sc-welcome')">START</button>
+<img src="title.png" alt="TITLE" style="width:100%; max-width:300px; margin: 0 auto 5px auto; display: block;">
 
-        <!-- 底部探頭小人（點了會嚇一跳彈上來） -->
-        <img src="peek.png" id="peek-char" class="peek-char" alt="" onclick="pokePeek(event)">
-    </div>
-    <div id="sc-welcome" class="screen">
-        <h2>SELECT STYLE</h2>
-        <div class="temp-grid">
-            <div class="temp-item selected" onclick="selectTemp('template_1.png', this)"><img src="template_1.png"><span>MODE 1</span></div>
-            <div class="temp-item" onclick="selectTemp('template_2.png', this)"><img src="template_2.png"><span>MODE 2</span></div>
-            <div class="temp-item" onclick="selectTemp('template_3.png', this)"><img src="template_3.png"><span>MODE 3</span></div>
-        </div>
-        <div style="margin:15px 0;">
-            FILTER: 
-            <select id="filter-choice" onchange="applyFilter()" style="padding:8px; border-radius:8px; border:2px solid var(--black);">
-                <option value="none">ORIGINAL</option>
-                <option value="grayscale(1)">B&W</option>
-                <option value="sepia(0.4) brightness(1.1)">SOFT</option>
-                <option value="contrast(1.2) saturate(1.2)">VIVID</option>
-            </select>
-        </div>
-        <button onclick="goStep('sc-shooting')">READY</button>
-        <br><button class="back-btn" onclick="goStep('sc-start')">HOME</button>
-    </div>
+<div style="color:var(--blue); font-size:22px; margin-bottom:15px; text-align: center;">限定版建璋拍貼</div>
 
-    <div id="sc-shooting" class="screen">
-        <h2 id="shot-label">SHOT 1/4</h2>
-        <div style="color:var(--red); font-size:15px; margin-bottom:3px; text-align: center;">如遇角色動作沒有變換，請稍後</div>
-        <div class="preview-box">
-            <video id="main-video" autoplay playsinline></video>
-            <img id="idol-layer" class="idol-overlay" src="idolchen_1.png">
-            <div id="timer-text" class="timer"></div>
-            <div id="flash-layer"></div>
-        </div>
-        <button id="start-btn" onclick="takeShot()">CAPTURE</button>
-        <button id="finish-btn" onclick="generateAll()" style="display:none;">FINISH</button>
-    </div>
+<button onclick="goStep('sc-welcome')">START</button>
 
-    <div id="sc-result" class="screen">
-        <h2>COMPLETE!</h2>
-        <p id="ios-tip" style="display:none; font-size:11px; color:var(--red); margin:5px;">若無法下載，請長按圖片/影片選擇儲存</p>
-        
-        <div id="loading-area">
-            <div class="loading-spinner"></div>
-            <p style="letter-spacing: 1px; font-weight: bold;">PROCESSING...</p>
-            <p style="font-size: 12px; opacity: 0.8;">IT MAY TAKE A FEW SECONDS</p>
-        </div>
-
-        <div class="result-scroll">
-            <img id="final-preview-img" style="display:none;">
-            <video id="final-video-preview" style="display:none;" controls playsinline loop></video>
-        </div>
-        
-        <!-- 加入滑動提示 -->
-        <div id="scroll-hint" style="display:none; font-size: 10px; color: var(--blue); margin-bottom: 10px;">⬅ 左右滑動檢視成品 ➡</div>
-
-        <button id="dl-all-btn" style="display:none;">DOWNLOAD ALL</button>
-        <br><button class="back-btn" onclick="location.reload()">RETAKE</button>
-    </div>
 </div>
 
+
+
+<div id="sc-welcome" class="screen">
+
+<h2>SELECT STYLE</h2>
+
+<div class="temp-grid">
+
+<div class="temp-item selected" onclick="selectTemp('template_1.png', this)"><img src="template_1.png"><span>MODE 1</span></div>
+
+<div class="temp-item" onclick="selectTemp('template_2.png', this)"><img src="template_2.png"><span>MODE 2</span></div>
+
+<div class="temp-item" onclick="selectTemp('template_3.png', this)"><img src="template_3.png"><span>MODE 3</span></div>
+
+</div>
+
+<div style="margin:15px 0;">
+
+FILTER:
+
+<select id="filter-choice" onchange="applyFilter()" style="padding:8px; border-radius:8px; border:2px solid var(--black);">
+
+<option value="none">ORIGINAL</option>
+
+<option value="grayscale(1)">B&W</option>
+
+<option value="sepia(0.4) brightness(1.1)">SOFT</option>
+
+<option value="contrast(1.2) saturate(1.2)">VIVID</option>
+
+</select>
+
+</div>
+
+<button onclick="goStep('sc-shooting')">READY</button>
+
+<br><button class="back-btn" onclick="goStep('sc-start')">HOME</button>
+
+</div>
+
+
+
+<div id="sc-shooting" class="screen">
+
+<h2 id="shot-label">SHOT 1/4</h2>
+
+<div style="color:var(--red); font-size:15px; margin-bottom:3px; text-align: center;">如遇角色動作沒有變換，請稍後</div>
+
+<div class="preview-box">
+
+<video id="main-video" autoplay playsinline></video>
+
+<img id="idol-layer" class="idol-overlay" src="idolchen_1.png">
+
+<div id="timer-text" class="timer"></div>
+
+<div id="flash-layer"></div>
+
+</div>
+
+<button id="start-btn" onclick="takeShot()">CAPTURE</button>
+
+<button id="finish-btn" onclick="generateAll()" style="display:none;">FINISH</button>
+
+</div>
+
+
+
+<div id="sc-result" class="screen">
+
+<h2>COMPLETE!</h2>
+
+<p id="ios-tip" style="display:none; font-size:11px; color:var(--red); margin:5px;">若無法下載，請長按圖片/影片選擇儲存</p>
+
+
+<div id="loading-area">
+
+<div class="loading-spinner"></div>
+
+<p style="letter-spacing: 1px; font-weight: bold;">PROCESSING...</p>
+
+<p style="font-size: 12px; opacity: 0.8;">IT MAY TAKE A FEW SECONDS</p>
+
+</div>
+
+
+
+<div class="result-scroll">
+
+<img id="final-preview-img" style="display:none;">
+
+<video id="final-video-preview" style="display:none;" controls playsinline loop></video>
+
+</div>
+
+
+<!-- 加入滑動提示 -->
+
+<div id="scroll-hint" style="display:none; font-size: 10px; color: var(--blue); margin-bottom: 10px;">⬅ 左右滑動檢視成品 ➡</div>
+
+
+
+<button id="dl-all-btn" style="display:none;">DOWNLOAD ALL</button>
+
+<br><button class="back-btn" onclick="location.reload()">RETAKE</button>
+
+</div>
+
+</div>
+
+
+
 <canvas id="rec-cvs" style="display:none;"></canvas>
+
 <canvas id="photo-cvs" style="display:none;"></canvas>
+
 <canvas id="video-comp-cvs" style="display:none;"></canvas>
 
+
+
 <script>
-    let currentShot = 0, videoBlobs = [], photoData = [], chosenTemp = 'template_1.png', cameraStream;
-    const idols = ['idolchen_1.png', 'idolchen_2.png', 'idolchen_3.png', 'idolchen_4.png'];
 
-    function goStep(id) {
-        
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-        document.getElementById(id).classList.add('active');
-        // 只有迎賓頁顯示網點背景，其他頁保持乾淨
-        document.body.classList.toggle('start-bg', id === 'sc-start');
-        if(id === 'sc-shooting') startCam();
-    }
+let currentShot = 0, videoBlobs = [], photoData = [], chosenTemp = 'template_1.png', cameraStream;
 
-    // 載入時套用迎賓頁網點背景
-    document.body.classList.add('start-bg');
+const idols = ['idolchen_1.png', 'idolchen_2.png', 'idolchen_3.png', 'idolchen_4.png'];
 
-    // 點擊探頭小人：彈起來 + 噴星星
-    function pokePeek(e) {
-        e.stopPropagation();
-        const peek = document.getElementById('peek-char');
-        peek.classList.remove('popped');
-        void peek.offsetWidth; // 重新觸發動畫
-        peek.classList.add('popped');
-        popStars(e, 10);
-        setTimeout(() => peek.classList.remove('popped'), 650);
-    }
 
-    // 噴星星特效（優先用你的 star.png，沒圖也不會破圖）
-    function popStars(e, count = 6) {
-        const x = e.clientX || window.innerWidth / 2;
-        const y = e.clientY || window.innerHeight / 2;
-        const colors = ['#00acdc', '#dc362e', '#ffcc00', '#ffffff'];
 
-        for (let i = 0; i < count; i++) {
-            const s = document.createElement('div');
-            s.className = 'star-pop';
-            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
-            const dist = 45 + Math.random() * 55;
-            s.style.left = x + 'px';
-            s.style.top = y + 'px';
-            s.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
-            s.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
-            s.style.setProperty('--tr', (Math.random() * 180 - 90) + 'deg');
+function goStep(id) {
 
-            // 使用你的 star.png；如果檔案不存在會自動退回可愛星星符號
-            const img = document.createElement('img');
-            img.src = 'star.png';
-            img.style.cssText = 'width:100%; height:100%; object-fit:contain;';
-            img.onerror = () => {
-                s.innerHTML = '★';
-                s.style.color = colors[i % colors.length];
-                s.style.fontSize = (18 + Math.random() * 10) + 'px';
-                s.style.textShadow = '1px 1px 0 #1a1a1a';
-            };
-            s.appendChild(img);
-            document.body.appendChild(s);
-            setTimeout(() => s.remove(), 750);
-        }
-    }
+document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
 
-    // 在迎賓頁點任何空白處也會冒出幾顆小星星
-    document.getElementById('sc-start').addEventListener('click', (e) => {
-        if (e.target.tagName === 'BUTTON' || e.target.classList.contains('float-head') || e.target.id === 'peek-char') return;
-        popStars(e, 5);
-    });
-    }
+document.getElementById(id).classList.add('active');
 
-    async function startCam() {
-        if(!cameraStream) {
-            try {
-                cameraStream = await navigator.mediaDevices.getUserMedia({ 
-                    video: { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1080 } } 
-                });
-                document.getElementById('main-video').srcObject = cameraStream;
-            } catch(e) { alert("請允許相機權限"); }
-        }
-    }
+if(id === 'sc-shooting') startCam();
 
-    function selectTemp(f, el) {
-        chosenTemp = f;
-        document.querySelectorAll('.temp-item').forEach(i => i.classList.remove('selected'));
-        el.classList.add('selected');
-    }
+}
 
-    function applyFilter() { document.getElementById('main-video').style.filter = document.getElementById('filter-choice').value; }
 
-    function drawProportionately(ctx, source, canvasWidth, canvasHeight) {
-        const sourceRatio = source.videoWidth / source.videoHeight;
-        const targetRatio = canvasWidth / canvasHeight;
-        let sw, sh, sx, sy;
-        if (sourceRatio > targetRatio) {
-            sh = source.videoHeight; sw = sh * targetRatio;
-            sx = (source.videoWidth - sw) / 2; sy = 0;
-        } else {
-            sw = source.videoWidth; sh = sw / targetRatio;
-            sx = 0; sy = (source.videoHeight - sh) / 2;
-        }
-        ctx.drawImage(source, sx, sy, sw, sh, 0, 0, canvasWidth, canvasHeight);
-    }
 
-    async function takeShot() {
-        const startBtn = document.getElementById('start-btn'), v = document.getElementById('main-video');
-        const filter = document.getElementById('filter-choice').value, idolImg = new Image();
-        startBtn.disabled = true; idolImg.src = idols[currentShot];
+async function startCam() {
 
-        const rCvs = document.getElementById('rec-cvs'), rCtx = rCvs.getContext('2d');
-        rCvs.width = 1280; rCvs.height = 824; 
+if(!cameraStream) {
 
-        const recStream = rCvs.captureStream(30);
-        const recorder = new MediaRecorder(recStream, { mimeType: 'video/webm;codecs=vp8', videoBitsPerSecond: 5000000 });
-        const chunks = [];
-        recorder.ondataavailable = e => chunks.push(e.data);
-        recorder.onstop = () => videoBlobs.push(new Blob(chunks, { type: 'video/webm' }));
-        
-        // 修正：在倒數開始前就啟動錄製
-        recorder.start();
+try {
 
-        let isRecording = true;
-        const renderLoop = () => {
-            rCtx.save(); rCtx.filter = filter;
-            rCtx.translate(rCvs.width, 0); rCtx.scale(-1, 1);
-            drawProportionately(rCtx, v, rCvs.width, rCvs.height);
-            rCtx.restore(); rCtx.drawImage(idolImg, 0, 0, rCvs.width, rCvs.height);
-            if(isRecording) requestAnimationFrame(renderLoop);
-        };
-        renderLoop();
+cameraStream = await navigator.mediaDevices.getUserMedia({
 
-        for(let i=3; i>0; i--) {
-            document.getElementById('timer-text').innerText = i;
-            await new Promise(r => setTimeout(r, 1000));
-        }
-        document.getElementById('timer-text').innerText = "";
-        
-        const flash = document.getElementById('flash-layer');
-        flash.classList.add('flash-active');
-        setTimeout(() => flash.classList.remove('flash-active'), 400);
+video: { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1080 } }
 
-        const pCvs = document.createElement('canvas');
-        pCvs.width = 2450; pCvs.height = 1575;
-        const pCtx = pCvs.getContext('2d');
-        pCtx.filter = filter; pCtx.translate(pCvs.width, 0); pCtx.scale(-1, 1);
-        drawProportionately(pCtx, v, pCvs.width, pCvs.height);
-        pCtx.setTransform(1,0,0,1,0,0); pCtx.drawImage(idolImg, 0, 0, pCvs.width, pCvs.height);
-        photoData.push(pCvs.toDataURL('image/png', 1.0));
+});
 
-        // 拍照後多留 0.5 秒緩衝再停止錄影
-        setTimeout(() => {
-            isRecording = false; recorder.stop(); currentShot++;
-            if(currentShot < 4) {
-                document.getElementById('shot-label').innerText = `SHOT ${currentShot+1}/4`;
-                document.getElementById('idol-layer').src = idols[currentShot];
-                startBtn.disabled = false;
-            } else {
-                startBtn.style.display = 'none'; document.getElementById('finish-btn').style.display = 'inline-block';
-            }
-        }, 500);
-    }
+document.getElementById('main-video').srcObject = cameraStream;
 
-    async function generateAll() {
-        goStep('sc-result');
-        const templateImg = new Image(); templateImg.src = chosenTemp;
-        await new Promise(r => templateImg.onload = r);
+} catch(e) { alert("請允許相機權限"); }
 
-        const photoCvs = document.getElementById('photo-cvs');
-        photoCvs.width = 2600; photoCvs.height = 7650;
-        const pCtx = photoCvs.getContext('2d');
-        for(let i=0; i<4; i++) {
-            const img = new Image(); img.src = photoData[i];
-            await new Promise(r => img.onload = r);
-            pCtx.drawImage(img, 75, 200 + (i * 1700), 2450, 1575);
-        }
-        pCtx.drawImage(templateImg, 0, 0, 2600, 7650);
-        const finalPhotoURL = photoCvs.toDataURL('image/png', 1.0);
-        document.getElementById('final-preview-img').src = finalPhotoURL;
-        document.getElementById('final-preview-img').style.display = 'block';
+}
 
-        const vCvs = document.getElementById('video-comp-cvs');
-        vCvs.width = 1040; vCvs.height = 3060;
-        const vCtx = vCvs.getContext('2d');
-        const vElements = await Promise.all(videoBlobs.map(blob => {
-            return new Promise(res => {
-                const v = document.createElement('video');
-                v.src = URL.createObjectURL(blob); v.loop = true; v.muted = true; v.play();
-                v.onloadeddata = () => res(v);
-            });
-        }));
+}
 
-        const finalStream = vCvs.captureStream(30);
-        const finalRecorder = new MediaRecorder(finalStream, { 
-            mimeType: MediaRecorder.isTypeSupported('video/mp4;codecs=avc1') ? 'video/mp4;codecs=avc1' : 'video/webm;codecs=vp8',
-            videoBitsPerSecond: 8000000 
-        });
-        const finalChunks = [];
-        finalRecorder.ondataavailable = e => finalChunks.push(e.data);
-        finalRecorder.onstop = () => {
-            // 在 generateAll 的 onstop 裡面
-            document.getElementById('final-preview-img').style.display = 'inline-block';
-            document.getElementById('final-video-preview').style.display = 'inline-block';
-            const isMp4 = finalRecorder.mimeType.includes('mp4');
-            const blob = new Blob(finalChunks, { type: isMp4 ? 'video/mp4' : 'video/webm' });
-            const finalVideoURL = URL.createObjectURL(blob);
-            
-            document.getElementById('loading-area').style.display = 'none';
-            document.getElementById('ios-tip').style.display = 'block';
-            const vidPre = document.getElementById('final-video-preview');
-            vidPre.src = finalVideoURL; vidPre.style.display = 'block'; vidPre.play();
 
-            const dlBtn = document.getElementById('dl-all-btn');
-            dlBtn.style.display = 'inline-block';
-            dlBtn.onclick = () => {
-                const a1 = document.createElement('a'); a1.href = finalPhotoURL; a1.download = 'PHOTOWITHCHEN_photo.png';
-                document.body.appendChild(a1); a1.click(); document.body.removeChild(a1);
-                
-                setTimeout(() => {
-                    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-                    if(isIOS) { window.open(finalVideoURL, '_blank'); }
-                    else {
-                        const a2 = document.createElement('a'); a2.href = finalVideoURL; a2.download = `PHOTOWITHCHEN_video.${isMp4?'mp4':'webm'}`;
-                        document.body.appendChild(a2); a2.click(); document.body.removeChild(a2);
-                    }
-                }, 1000);
-            };
-        };
 
-        finalRecorder.start();
-        const startT = Date.now();
-        const vLoop = () => {
-            vCtx.clearRect(0,0,vCvs.width,vCvs.height);
-            const vX = 30, vYStart = 80, vGap = 680, vW = 980, vH = 630;
-            vElements.forEach((v, i) => vCtx.drawImage(v, vX, vYStart + (i * vGap), vW, vH));
-            vCtx.drawImage(templateImg, 0, 0, vCvs.width, vCvs.height);
-            
-            // 影片合成循環時間延長至約 15 秒（因為單次錄影變長，需要更多時間展示循環）
-            if(Date.now() - startT < 15000) requestAnimationFrame(vLoop);
-            else finalRecorder.stop();
-        };
-        vLoop();
-    }
+function selectTemp(f, el) {
+
+chosenTemp = f;
+
+document.querySelectorAll('.temp-item').forEach(i => i.classList.remove('selected'));
+
+el.classList.add('selected');
+
+}
+
+
+
+function applyFilter() { document.getElementById('main-video').style.filter = document.getElementById('filter-choice').value; }
+
+
+
+function drawProportionately(ctx, source, canvasWidth, canvasHeight) {
+
+const sourceRatio = source.videoWidth / source.videoHeight;
+
+const targetRatio = canvasWidth / canvasHeight;
+
+let sw, sh, sx, sy;
+
+if (sourceRatio > targetRatio) {
+
+sh = source.videoHeight; sw = sh * targetRatio;
+
+sx = (source.videoWidth - sw) / 2; sy = 0;
+
+} else {
+
+sw = source.videoWidth; sh = sw / targetRatio;
+
+sx = 0; sy = (source.videoHeight - sh) / 2;
+
+}
+
+ctx.drawImage(source, sx, sy, sw, sh, 0, 0, canvasWidth, canvasHeight);
+
+}
+
+
+
+async function takeShot() {
+
+const startBtn = document.getElementById('start-btn'), v = document.getElementById('main-video');
+
+const filter = document.getElementById('filter-choice').value, idolImg = new Image();
+
+startBtn.disabled = true; idolImg.src = idols[currentShot];
+
+
+
+const rCvs = document.getElementById('rec-cvs'), rCtx = rCvs.getContext('2d');
+
+rCvs.width = 1280; rCvs.height = 824;
+
+
+
+const recStream = rCvs.captureStream(30);
+
+const recorder = new MediaRecorder(recStream, { mimeType: 'video/webm;codecs=vp8', videoBitsPerSecond: 5000000 });
+
+const chunks = [];
+
+recorder.ondataavailable = e => chunks.push(e.data);
+
+recorder.onstop = () => videoBlobs.push(new Blob(chunks, { type: 'video/webm' }));
+
+
+// 修正：在倒數開始前就啟動錄製
+
+recorder.start();
+
+
+
+let isRecording = true;
+
+const renderLoop = () => {
+
+rCtx.save(); rCtx.filter = filter;
+
+rCtx.translate(rCvs.width, 0); rCtx.scale(-1, 1);
+
+drawProportionately(rCtx, v, rCvs.width, rCvs.height);
+
+rCtx.restore(); rCtx.drawImage(idolImg, 0, 0, rCvs.width, rCvs.height);
+
+if(isRecording) requestAnimationFrame(renderLoop);
+
+};
+
+renderLoop();
+
+
+
+for(let i=3; i>0; i--) {
+
+document.getElementById('timer-text').innerText = i;
+
+await new Promise(r => setTimeout(r, 1000));
+
+}
+
+document.getElementById('timer-text').innerText = "";
+
+
+const flash = document.getElementById('flash-layer');
+
+flash.classList.add('flash-active');
+
+setTimeout(() => flash.classList.remove('flash-active'), 400);
+
+
+
+const pCvs = document.createElement('canvas');
+
+pCvs.width = 2450; pCvs.height = 1575;
+
+const pCtx = pCvs.getContext('2d');
+
+pCtx.filter = filter; pCtx.translate(pCvs.width, 0); pCtx.scale(-1, 1);
+
+drawProportionately(pCtx, v, pCvs.width, pCvs.height);
+
+pCtx.setTransform(1,0,0,1,0,0); pCtx.drawImage(idolImg, 0, 0, pCvs.width, pCvs.height);
+
+photoData.push(pCvs.toDataURL('image/png', 1.0));
+
+
+
+// 拍照後多留 0.5 秒緩衝再停止錄影
+
+setTimeout(() => {
+
+isRecording = false; recorder.stop(); currentShot++;
+
+if(currentShot < 4) {
+
+document.getElementById('shot-label').innerText = `SHOT ${currentShot+1}/4`;
+
+document.getElementById('idol-layer').src = idols[currentShot];
+
+startBtn.disabled = false;
+
+} else {
+
+startBtn.style.display = 'none'; document.getElementById('finish-btn').style.display = 'inline-block';
+
+}
+
+}, 500);
+
+}
+
+
+
+async function generateAll() {
+
+goStep('sc-result');
+
+const templateImg = new Image(); templateImg.src = chosenTemp;
+
+await new Promise(r => templateImg.onload = r);
+
+
+
+const photoCvs = document.getElementById('photo-cvs');
+
+photoCvs.width = 2600; photoCvs.height = 7650;
+
+const pCtx = photoCvs.getContext('2d');
+
+for(let i=0; i<4; i++) {
+
+const img = new Image(); img.src = photoData[i];
+
+await new Promise(r => img.onload = r);
+
+pCtx.drawImage(img, 75, 200 + (i * 1700), 2450, 1575);
+
+}
+
+pCtx.drawImage(templateImg, 0, 0, 2600, 7650);
+
+const finalPhotoURL = photoCvs.toDataURL('image/png', 1.0);
+
+document.getElementById('final-preview-img').src = finalPhotoURL;
+
+document.getElementById('final-preview-img').style.display = 'block';
+
+
+
+const vCvs = document.getElementById('video-comp-cvs');
+
+vCvs.width = 1040; vCvs.height = 3060;
+
+const vCtx = vCvs.getContext('2d');
+
+const vElements = await Promise.all(videoBlobs.map(blob => {
+
+return new Promise(res => {
+
+const v = document.createElement('video');
+
+v.src = URL.createObjectURL(blob); v.loop = true; v.muted = true; v.play();
+
+v.onloadeddata = () => res(v);
+
+});
+
+}));
+
+
+
+const finalStream = vCvs.captureStream(30);
+
+const finalRecorder = new MediaRecorder(finalStream, {
+
+mimeType: MediaRecorder.isTypeSupported('video/mp4;codecs=avc1') ? 'video/mp4;codecs=avc1' : 'video/webm;codecs=vp8',
+
+videoBitsPerSecond: 8000000
+
+});
+
+const finalChunks = [];
+
+finalRecorder.ondataavailable = e => finalChunks.push(e.data);
+
+finalRecorder.onstop = () => {
+
+// 在 generateAll 的 onstop 裡面
+
+document.getElementById('final-preview-img').style.display = 'inline-block';
+
+document.getElementById('final-video-preview').style.display = 'inline-block';
+
+const isMp4 = finalRecorder.mimeType.includes('mp4');
+
+const blob = new Blob(finalChunks, { type: isMp4 ? 'video/mp4' : 'video/webm' });
+
+const finalVideoURL = URL.createObjectURL(blob);
+
+
+document.getElementById('loading-area').style.display = 'none';
+
+document.getElementById('ios-tip').style.display = 'block';
+
+const vidPre = document.getElementById('final-video-preview');
+
+vidPre.src = finalVideoURL; vidPre.style.display = 'block'; vidPre.play();
+
+
+
+const dlBtn = document.getElementById('dl-all-btn');
+
+dlBtn.style.display = 'inline-block';
+
+dlBtn.onclick = () => {
+
+const a1 = document.createElement('a'); a1.href = finalPhotoURL; a1.download = 'PHOTOWITHCHEN_photo.png';
+
+document.body.appendChild(a1); a1.click(); document.body.removeChild(a1);
+
+
+setTimeout(() => {
+
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+
+if(isIOS) { window.open(finalVideoURL, '_blank'); }
+
+else {
+
+const a2 = document.createElement('a'); a2.href = finalVideoURL; a2.download = `PHOTOWITHCHEN_video.${isMp4?'mp4':'webm'}`;
+
+document.body.appendChild(a2); a2.click(); document.body.removeChild(a2);
+
+}
+
+}, 1000);
+
+};
+
+};
+
+
+
+finalRecorder.start();
+
+const startT = Date.now();
+
+const vLoop = () => {
+
+vCtx.clearRect(0,0,vCvs.width,vCvs.height);
+
+const vX = 30, vYStart = 80, vGap = 680, vW = 980, vH = 630;
+
+vElements.forEach((v, i) => vCtx.drawImage(v, vX, vYStart + (i * vGap), vW, vH));
+
+vCtx.drawImage(templateImg, 0, 0, vCvs.width, vCvs.height);
+
+
+// 影片合成循環時間延長至約 15 秒（因為單次錄影變長，需要更多時間展示循環）
+
+if(Date.now() - startT < 15000) requestAnimationFrame(vLoop);
+
+else finalRecorder.stop();
+
+};
+
+vLoop();
+
+}
+
 </script>
+
 </body>
-</html>
+
+</html> 
