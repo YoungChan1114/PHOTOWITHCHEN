@@ -123,6 +123,98 @@
 
         /* 隱藏捲軸 */
         .result-scroll::-webkit-scrollbar { display: none; }
+
+        /* 補回原本的讀取圈圈樣式 */
+        .loading-spinner { border: 5px solid var(--white); border-top: 5px solid var(--blue); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 20px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* --- 迎賓頁互動樣式 --- */
+        #sc-start {
+            position: relative;
+            padding: 30px 10px 120px; /* 底部留空間給探頭 */
+        }
+
+        /* 漫畫網點背景感（僅在迎賓頁外層微調，不影響其他頁） */
+        body.start-bg {
+            background-image: radial-gradient(rgba(0, 172, 220, 0.14) 2px, transparent 2px);
+            background-size: 24px 24px;
+        }
+
+        /* Q 版大頭貼紙浮動 */
+        .float-head {
+            position: absolute;
+            width: 72px;
+            height: 72px;
+            object-fit: contain;
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            filter: drop-shadow(3px 4px 0px rgba(26, 26, 26, 0.85));
+            z-index: 5;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            animation: floatY 3.2s ease-in-out infinite;
+        }
+        .float-head:active { transform: scale(1.25) rotate(12deg) !important; }
+        .head-1 { top: -15px; left: 8px; animation-delay: 0s; --rot: -12deg; }
+        .head-2 { top: 20px; right: 6px; animation-delay: 0.9s; --rot: 10deg; }
+        .head-3 { bottom: 135px; left: 14px; animation-delay: 1.6s; --rot: -6deg; width: 64px; height: 64px; }
+
+        @keyframes floatY {
+            0%, 100% { transform: translateY(0) rotate(var(--rot)); }
+            50% { transform: translateY(-10px) rotate(calc(var(--rot) + 6deg)); }
+        }
+
+        /* 探頭小人 */
+        .peek-char {
+            position: fixed;
+            bottom: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 170px;
+            max-width: 45vw;
+            cursor: pointer;
+            z-index: 20;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            filter: drop-shadow(0 -4px 0px rgba(26, 26, 26, 0.12));
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            animation: peekIdle 2.8s ease-in-out infinite;
+        }
+        .peek-char.popped {
+            animation: none;
+            transform: translateX(-50%) translateY(-28px) scale(1.06);
+        }
+        @keyframes peekIdle {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        /* 點擊冒出的星星粒子 */
+        .star-pop {
+            position: fixed;
+            pointer-events: none;
+            z-index: 999;
+            width: 24px;
+            height: 24px;
+            transform: translate(-50%, -50%);
+            animation: starBurst 0.7s ease-out forwards;
+        }
+        @keyframes starBurst {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
+            100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.2) rotate(var(--tr)); }
+        }
+
+        /* START 按鈕加一點Q彈心跳提示 */
+        #sc-start button {
+            position: relative;
+            z-index: 10;
+            animation: btnBounce 2.2s ease-in-out infinite;
+        }
+        @keyframes btnBounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        #sc-start button:active { animation: none; transform: translateY(3px); }
     </style>
 </head>
 <body>
@@ -130,11 +222,18 @@
 <div class="app-container">
 
 <div id="sc-start" class="screen active">
-        <img src="title.png" alt="TITLE" style="width:100%; max-width:300px; margin: 0 auto 5px auto; display: block;">
-        <div style="color:var(--blue); font-size:22px; margin-bottom:15px; text-align: center;">限定版建璋拍貼</div>
-        <button onclick="goStep('sc-welcome')">START</button>
-    </div>
+        <!-- 漂浮 Q 版大頭（點了會彈跳噴星星） -->
+        <img src="head_1.png" class="float-head head-1" alt="" onclick="popStars(event, 7)">
+        <img src="head_2.png" class="float-head head-2" alt="" onclick="popStars(event, 7)">
+        <img src="head_3.png" class="float-head head-3" alt="" onclick="popStars(event, 7)">
 
+        <img src="title.png" alt="TITLE" style="width:100%; max-width:300px; margin: 0 auto 5px auto; display: block; position: relative; z-index: 10;">
+        <div style="color:var(--blue); font-size:22px; margin-bottom:15px; text-align: center; position: relative; z-index: 10;">限定版建璋拍貼</div>
+        <button onclick="goStep('sc-welcome')">START</button>
+
+        <!-- 底部探頭小人（點了會嚇一跳彈上來） -->
+        <img src="peek.png" id="peek-char" class="peek-char" alt="" onclick="pokePeek(event)">
+    </div>
     <div id="sc-welcome" class="screen">
         <h2>SELECT STYLE</h2>
         <div class="temp-grid">
@@ -200,9 +299,66 @@
     const idols = ['idolchen_1.png', 'idolchen_2.png', 'idolchen_3.png', 'idolchen_4.png'];
 
     function goStep(id) {
+        function goStep(id) {
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
         document.getElementById(id).classList.add('active');
+        // 只有迎賓頁顯示網點背景，其他頁保持乾淨
+        document.body.classList.toggle('start-bg', id === 'sc-start');
         if(id === 'sc-shooting') startCam();
+    }
+
+    // 載入時套用迎賓頁網點背景
+    document.body.classList.add('start-bg');
+
+    // 點擊探頭小人：彈起來 + 噴星星
+    function pokePeek(e) {
+        e.stopPropagation();
+        const peek = document.getElementById('peek-char');
+        peek.classList.remove('popped');
+        void peek.offsetWidth; // 重新觸發動畫
+        peek.classList.add('popped');
+        popStars(e, 10);
+        setTimeout(() => peek.classList.remove('popped'), 650);
+    }
+
+    // 噴星星特效（優先用你的 star.png，沒圖也不會破圖）
+    function popStars(e, count = 6) {
+        const x = e.clientX || window.innerWidth / 2;
+        const y = e.clientY || window.innerHeight / 2;
+        const colors = ['#00acdc', '#dc362e', '#ffcc00', '#ffffff'];
+
+        for (let i = 0; i < count; i++) {
+            const s = document.createElement('div');
+            s.className = 'star-pop';
+            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
+            const dist = 45 + Math.random() * 55;
+            s.style.left = x + 'px';
+            s.style.top = y + 'px';
+            s.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+            s.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+            s.style.setProperty('--tr', (Math.random() * 180 - 90) + 'deg');
+
+            // 使用你的 star.png；如果檔案不存在會自動退回可愛星星符號
+            const img = document.createElement('img');
+            img.src = 'star.png';
+            img.style.cssText = 'width:100%; height:100%; object-fit:contain;';
+            img.onerror = () => {
+                s.innerHTML = '★';
+                s.style.color = colors[i % colors.length];
+                s.style.fontSize = (18 + Math.random() * 10) + 'px';
+                s.style.textShadow = '1px 1px 0 #1a1a1a';
+            };
+            s.appendChild(img);
+            document.body.appendChild(s);
+            setTimeout(() => s.remove(), 750);
+        }
+    }
+
+    // 在迎賓頁點任何空白處也會冒出幾顆小星星
+    document.getElementById('sc-start').addEventListener('click', (e) => {
+        if (e.target.tagName === 'BUTTON' || e.target.classList.contains('float-head') || e.target.id === 'peek-char') return;
+        popStars(e, 5);
+    });
     }
 
     async function startCam() {
